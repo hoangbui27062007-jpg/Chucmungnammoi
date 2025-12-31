@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🎆 Chúc Mừng Năm Mới 2026 🎆</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:Arial,sans-serif;
+    cursor:pointer;
+}
+
+/* Dòng chữ */
+.wish{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:16px;
+    white-space:nowrap;
+    animation:rise linear infinite;
+    text-shadow:0 0 6px white,0 0 15px gold;
+}
+
+@keyframes rise{
+    from{transform:translate(-50%,110vh);}
+    to{transform:translate(-50%,-120vh);}
+}
+
+/* Năm 2026 */
+.year{
+    position:fixed;
+    top:35%;
+    width:100%;
+    text-align:center;
+    font-size:100px;
+    color:gold;
+    opacity:.25;
+    text-shadow:0 0 40px red,0 0 80px gold;
+    pointer-events:none;
+}
+
+/* Countdown */
+#countdown{
+    position:fixed;
+    top:15px;
+    width:100%;
+    text-align:center;
+    color:#fff;
+    font-size:28px;
+    text-shadow:0 0 15px gold;
+    z-index:10;
+}
+
+/* Lì xì – hoa */
+.fall{
+    position:absolute;
+    top:-50px;
+    font-size:26px;
+    animation:fall linear infinite;
+}
+
+@keyframes fall{
+    to{transform:translateY(120vh) rotate(360deg);}
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="countdown"></div>
+<div class="year">2026</div>
+<canvas id="fireworks"></canvas>
+
+<!-- Nhạc Tết -->
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/12/27/audio_9c2a2a01e1.mp3">
+</audio>
+
+<!-- Âm thanh pháo hoa -->
+<audio id="boom">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7cfc1f5f93.mp3">
+</audio>
+
+<script>
+/* ===== CLICK BẬT NHẠC ===== */
+document.body.addEventListener("click",()=>{
+    document.getElementById("music").play();
+},{once:true});
+
+/* ===== COUNTDOWN 2026 ===== */
+const countdown=document.getElementById("countdown");
+const target=new Date("2026-01-01T00:00:00");
+
+setInterval(()=>{
+    const now=new Date();
+    let d=target-now;
+    if(d<0){countdown.innerHTML="🎉 CHÚC MỪNG NĂM MỚI 2026 🎉";return;}
+    const days=Math.floor(d/86400000);
+    const hrs=Math.floor(d/3600000)%24;
+    const min=Math.floor(d/60000)%60;
+    const sec=Math.floor(d/1000)%60;
+    countdown.innerHTML=`⏳ ${days} ngày ${hrs} giờ ${min} phút ${sec} giây`;
+},1000);
+
+/* ===== 1000 DÒNG CHÚC ===== */
+const wishes=[
+"🎉 CHÚC MỪNG NĂM MỚI 2026 🎉",
+"✨ AN KHANG THỊNH VƯỢNG ✨",
+"💰 PHÁT TÀI PHÁT LỘC 💰",
+"❤️ SỨC KHỎE – BÌNH AN ❤️",
+"🎊 VẠN SỰ NHƯ Ý 🎊",
+"🌸 NĂM 2026 MAY MẮN 🌸"
+];
+
+for(let i=0;i<500;i++){
+    const d=document.createElement("div");
+    d.className="wish";
+    d.innerText=wishes[i%wishes.length];
+    d.style.left=Math.random()*90+"%";
+    d.style.color=`hsl(${Math.random()*360},100%,60%)`;
+    d.style.animationDuration=15+Math.random()*10+"s";
+    d.style.animationDelay=Math.random()*20+"s";
+    document.body.appendChild(d);
+}
+
+/* ===== LÌ XÌ – HOA ===== */
+const icons=["🧧","🌸","🌼","🌺"];
+setInterval(()=>{
+    const f=document.createElement("div");
+    f.className="fall";
+    f.innerText=icons[Math.floor(Math.random()*icons.length)];
+    f.style.left=Math.random()*100+"%";
+    f.style.animationDuration=6+Math.random()*6+"s";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),12000);
+},300);
+
+/* ===== PHÁO HOA ===== */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let particles=[];
+
+function firework(x,y){
+    document.getElementById("boom").play();
+    for(let i=0;i<120;i++){
+        particles.push({
+            x,y,
+            vx:(Math.random()-.5)*9,
+            vy:(Math.random()-.5)*9,
+            life:100,
+            color:`hsl(${Math.random()*360},100%,60%)`
+        });
+    }
+}
+
+function animate(){
+    ctx.fillStyle="rgba(0,0,0,.25)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life--;
+        ctx.fillStyle=p.color;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fill();
+        if(p.life<=0)particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* Pháo hoa tự động */
+setInterval(()=>{
+    firework(Math.random()*canvas.width,Math.random()*canvas.height/2);
+},600);
+
+/* Click bắn pháo hoa */
+document.addEventListener("click",e=>{
+    firework(e.clientX,e.clientY);
+});
+
+onresize=()=>{
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
+};
+</script>
+
+</body>
+</html>
+
